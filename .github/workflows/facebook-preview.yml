@@ -1,0 +1,70 @@
+name: Cập nhật ảnh Facebook
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17,47 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tongkhopages-facebook-preview
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: "false"
+      LIVE_URL: https://tongkhopages.cuongmkt.workers.dev/
+      WORKER_NAME: tongkhopages
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Tạo ảnh và chuẩn bị HTML của Worker
+        id: preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" = "false"
+          image="$(node render-preview.mjs)"
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/facebook-preview/${image}"
+          node prepare-index.mjs "$url"
+
+          if curl -fsSL --retry 2 --max-time 15 "$LIVE_URL" -o previous.html && cmp -s previous.html dist/index.html; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          gh release view facebook-preview >/dev/null 2>&1 ||
+            gh release create facebook-preview --title "Ảnh xem trước Facebook" --notes "Ảnh công khai cho danh mục Fanpage."
+          if ! gh release view facebook-preview --json assets --jq '.assets[].name' | grep -Fx "$image"; then
+            gh release upload facebook-preview "preview/$image"
+          fi
+
+          curl -fsSL --retry 5 --retry-all-errors --max-time 25 "$url" -o published.png
+          cmp "preview/$image" published.png
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Deploy duy nhất index.html
+        if: steps.preview.outputs.changed == 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test "$(find dist -type f | wc -l)" -eq 1
+          output="$(npx --no-install wrangler versions upload --name "$WORKER_NAME" --assets ./dist --compatibility-date 2026-12-16 --keep-vars)"
+          printf '%s\n' "$output"
+          version="$(printf '%s\n' "$output" | sed -nE 's/.*Version ID: ([a-f0-9-]{36}).*/\1/p' | tail -1)"
+          test -n "$version"
+          npx --no-install wrangler versions deploy "${version}@100" --name "$WORKER_NAME" --yes

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[TONGKHOPAGE.COM] - CALL/ZALO: 0937.798.123 | TELE: @VCN88</title>
+  <meta name="description" content="Xem danh mục Fanpage và báo giá quảng cáo của TONGKHOPAGE.COM.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:title" content="[TONGKHOPAGE.COM] - CALL/ZALO: 0937.798.123 | TELE: @VCN88">
+  <meta property="og:description" content="Xem danh mục Fanpage và báo giá quảng cáo của TONGKHOPAGE.COM.">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #f5f8fb; color: #183249 }
+    main { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; height: 100dvh }
+    .viewer { position: relative; min-width: 0; min-height: 0; overflow: auto; background: #fff }
+    .canvas { position: relative; width: 100%; height: 100%; overflow: hidden }
+    iframe { position: absolute; inset: 0 auto auto 0; width: 100%; height: 100%; border: 0; transform-origin: top left }
+    .tabs { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid #d7e1eb }
+    button { background: #fff; color: #153c5d; border: 1px solid #b6c9d9; border-radius: 6px; padding: 8px 12px; font: inherit; cursor: pointer }
+    button[aria-selected="true"] { background: #e1eef9; border-color: #7199be; font-weight: 650 }
+    :focus-visible { outline: 3px solid #226bb0; outline-offset: 2px }
+    .blank { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; text-align: center; padding: 24px; font-size: 1rem }
+    [hidden] { display: none !important }
+  </style>
+  <!-- FACEBOOK_PREVIEW -->
+</head>
+<body>
+  <main>
+    <section class="viewer" id="sheet-viewer" role="tabpanel" aria-labelledby="tab-fanpage" tabindex="0">
+      <p class="blank" id="sheet-message">Chưa cấu hình liên kết nhúng từ Google Sheets.</p>
+      <div class="canvas" id="sheet-canvas">
+        <iframe id="sheet-frame" title="Bảng Fanpage từ Google Sheets" hidden></iframe>
+      </div>
+    </section>
+    <nav class="tabs" role="tablist" aria-label="Danh mục">
+      <button id="tab-fanpage" type="button" role="tab" aria-selected="true" aria-controls="sheet-viewer">Fanpage</button>
+      <button id="tab-pricing" type="button" role="tab" aria-selected="false" aria-controls="sheet-viewer" tabindex="-1">Báo giá quảng cáo</button>
+    </nav>
+  </main>
+  <script>
+    const sheets = [
+      { title: "Fanpage", url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTnG1GHsSpbD-0Zl48oUGA8I4UhmEBXzZXRQiSQqvJPPRWgPq3yLOZaxYbu588j_Y837zqc0Ig07TI4/pubhtml?gid=1070253891&single=true&widget=false&headers=false&chrome=false", width: 1920 },
+      { title: "Báo giá quảng cáo", url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTnG1GHsSpbD-0Zl48oUGA8I4UhmEBXzZXRQiSQqvJPPRWgPq3yLOZaxYbu588j_Y837zqc0Ig07TI4/pubhtml?gid=907713268&single=true&widget=false&headers=false&chrome=false", width: 920 },
+    ];
+    const buttons = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panel = document.getElementById("sheet-viewer");
+    const frame = document.getElementById("sheet-frame");
+    const canvas = document.getElementById("sheet-canvas");
+    let activeIndex = 0;
+    const message = document.getElementById("sheet-message");
+
+    function getPublishedUrl(input) {
+      try {
+        const url = new URL(input.replaceAll("&amp;", "&"));
+        const path = /^\/spreadsheets\/d\/(?:e\/)?[A-Za-z0-9_-]+\/pubhtml\/?$/;
+        if (url.origin === "https://docs.google.com" && path.test(url.pathname)) return url.href;
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    function fitSheet() {
+      const viewportWidth = panel.clientWidth;
+      const viewportHeight = panel.clientHeight;
+      if (!viewportWidth || !viewportHeight) return;
+
+      const naturalWidth = Math.max(viewportWidth, sheets[activeIndex].width);
+      const minimumScale = viewportWidth < 680 ? 0.55 : 0;
+      const scale = Math.max(minimumScale, viewportWidth / naturalWidth);
+      canvas.style.width = (Math.ceil(naturalWidth * scale)) + "px";
+      frame.style.width = naturalWidth + "px";
+      frame.style.height = Math.ceil(viewportHeight / scale) + "px";
+      frame.style.transform = "scale(" + scale + ")";
+    }
+
+    function showSheet(index) {
+      activeIndex = index;
+      panel.scrollLeft = 0;
+      panel.scrollTop = 0;
+      const sheet = sheets[index];
+      const url = getPublishedUrl(sheet.url);
+      buttons.forEach((button, i) => {
+        button.setAttribute("aria-selected", String(i === index));
+        button.tabIndex = i === index ? 0 : -1;
+      });
+      panel.setAttribute("aria-labelledby", buttons[index].id);
+      frame.title = "Bảng " + sheet.title + " từ Google Sheets";
+      frame.hidden = !url;
+      message.hidden = Boolean(url);
+      if (url && frame.getAttribute("src") !== url) frame.src = url;
+      else if (!url) frame.removeAttribute("src");
+      fitSheet();
+    }
+
+    buttons.forEach((button, index) => {
+      button.addEventListener("click", () => showSheet(index));
+      button.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : 1 - index;
+        event.preventDefault();
+        showSheet(next);
+        buttons[next].focus();
+      });
+    });
+    new ResizeObserver(fitSheet).observe(panel);
+    showSheet(0);
+  </script>
+</body>
+</html>

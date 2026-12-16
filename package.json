@@ -1,0 +1,7 @@
+{
+  "name": "tongkhopages-facebook-preview",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "dependencies": { "@resvg/resvg-wasm": "2.6.2" },
+  "devDependencies": { "wrangler": "4.173.1" }
+}
