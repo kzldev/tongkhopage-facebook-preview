@@ -37,21 +37,23 @@ jobs:
           set -euo pipefail
           test "$(gh repo view "$GITHUB_REPOSITORY" --json isPrivate --jq .isPrivate)" = "false"
           image="$(node render-preview.mjs)"
-          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/facebook-preview/${image}"
+          url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/preview-images/${image}"
           node prepare-index.mjs "$url"
 
-          if curl -fsSL --retry 2 --max-time 15 "$LIVE_URL" -o previous.html && cmp -s previous.html dist/index.html; then
+          if curl -fsSL --retry 2 --max-time 15 "$LIVE_URL" -o previous.html && cmp -s previous.html dist/index.html && [ "$GITHUB_EVENT_NAME" != 'workflow_dispatch' ]; then
             echo 'changed=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          gh release view facebook-preview >/dev/null 2>&1 ||
-            gh release create facebook-preview --title "Ảnh xem trước Facebook" --notes "Ảnh công khai cho danh mục Fanpage."
-          if ! gh release view facebook-preview --json assets --jq '.assets[].name' | grep -Fx "$image"; then
-            gh release upload facebook-preview "preview/$image"
+          asset="repos/${GITHUB_REPOSITORY}/contents/${image}"
+          if ! gh api "$asset" --method GET -f ref=preview-images --silent; then
+            base64 -w0 "preview/$image" |
+              jq -Rs --arg branch preview-images --arg message "Publish $image" '{branch: $branch, message: $message, content: .}' |
+              gh api "$asset" --method PUT --input - --silent
           fi
 
-          curl -fsSL --retry 5 --retry-all-errors --max-time 25 "$url" -o published.png
+          mime_type="$(curl -fsSL --retry 5 --retry-all-errors --max-time 25 "$url" -o published.png -w '%{content_type}')"
+          test "$mime_type" = image/png
           cmp "preview/$image" published.png
           echo 'changed=true' >> "$GITHUB_OUTPUT"
 
@@ -68,3 +70,10 @@ jobs:
           version="$(printf '%s\n' "$output" | sed -nE 's/.*Version ID: ([a-f0-9-]{36}).*/\1/p' | tail -1)"
           test -n "$version"
           npx --no-install wrangler versions deploy "${version}@100" --name "$WORKER_NAME" --yes
+          for attempt in {1..5}; do
+            if curl -fsSL --max-time 15 "$LIVE_URL" -o deployed.html && cmp -s deployed.html dist/index.html; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

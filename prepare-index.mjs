@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const imageUrl = process.argv[2];
-if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/download\/facebook-preview\/fanpage-[a-f0-9]{20}\.png$/.test(imageUrl ?? "")) {
-  throw new Error("URL ảnh GitHub Release không hợp lệ.");
+if (!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/preview-images\/fanpage-[a-f0-9]{20}\.png$/.test(imageUrl ?? "")) {
+  throw new Error("URL PNG công khai không hợp lệ.");
 }
 const html = readFileSync("index.html", "utf8");
 const marker = "<!-- FACEBOOK_PREVIEW -->";
