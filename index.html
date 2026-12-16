@@ -41,7 +41,7 @@
   </main>
   <script>
     const sheets = [
-      { title: "Fanpage", url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTnG1GHsSpbD-0Zl48oUGA8I4UhmEBXzZXRQiSQqvJPPRWgPq3yLOZaxYbu588j_Y837zqc0Ig07TI4/pubhtml?gid=1070253891&single=true&widget=false&headers=false&chrome=false", width: 1920 },
+      { title: "Fanpage", url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTnG1GHsSpbD-0Zl48oUGA8I4UhmEBXzZXRQiSQqvJPPRWgPq3yLOZaxYbu588j_Y837zqc0Ig07TI4/pubhtml?gid=1070253891&single=true&widget=false&headers=false&chrome=false", width: 2168 },
       { title: "Báo giá quảng cáo", url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTnG1GHsSpbD-0Zl48oUGA8I4UhmEBXzZXRQiSQqvJPPRWgPq3yLOZaxYbu588j_Y837zqc0Ig07TI4/pubhtml?gid=907713268&single=true&widget=false&headers=false&chrome=false", width: 920 },
     ];
     const buttons = Array.from(document.querySelectorAll('[role="tab"]'));
@@ -69,8 +69,9 @@
 
       const naturalWidth = Math.max(viewportWidth, sheets[activeIndex].width);
       const minimumScale = viewportWidth < 680 ? 0.55 : 0;
-      const scale = Math.max(minimumScale, viewportWidth / naturalWidth);
-      canvas.style.width = (Math.ceil(naturalWidth * scale)) + "px";
+      const fitScale = viewportWidth / naturalWidth;
+      const scale = Math.max(minimumScale, fitScale);
+      canvas.style.width = (scale > fitScale ? Math.ceil(naturalWidth * scale) : viewportWidth) + "px";
       frame.style.width = naturalWidth + "px";
       frame.style.height = Math.ceil(viewportHeight / scale) + "px";
       frame.style.transform = "scale(" + scale + ")";
