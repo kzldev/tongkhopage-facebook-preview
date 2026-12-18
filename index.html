@@ -67,6 +67,7 @@
     #mobile-sheet td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
     #mobile-sheet td:nth-child(1), #mobile-sheet td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums }
     #mobile-sheet td:nth-child(2) { font-weight: 650 }
+    #mobile-sheet .high-ratio { color: #d00000 }
     #mobile-sheet .sheet { min-width: 950px }
     #mobile-sheet table { font-size: 11px }
   </style>
@@ -157,6 +158,21 @@
       return rows;
     }
 
+    function renderGenderRatio(cell, value) {
+      let start = 0;
+      for (const match of value.matchAll(/(?:Nữ|Nam)\s*(\d{1,3}(?:[.,]\d+)?)\s*%/giu)) {
+        const percentage = Number(match[1].replace(",", "."));
+        if (percentage < 70 || percentage > 100) continue;
+
+        const highlight = document.createElement("span");
+        highlight.className = "high-ratio";
+        highlight.textContent = match[0];
+        cell.append(value.slice(start, match.index), highlight);
+        start = match.index + match[0].length;
+      }
+      cell.append(value.slice(start));
+    }
+
     async function loadFanpages() {
       const response = await fetch(feed, { cache: "no-store" });
       if (!response.ok) throw new Error("Không tải được Google Sheets");
@@ -166,6 +182,7 @@
       if (headerAt < 3 || rows[headerAt].length !== headings.length) throw new Error("Bảng sai cấu trúc");
       const data = rows.slice(headerAt + 1).filter(row => /^\d+$/.test(row[0]));
       if (!data.length) throw new Error("Google Sheets chưa trả về danh sách");
+      const genderColumn = rows[headerAt].findIndex(heading => heading.trim().toUpperCase() === "TỶ LỆ NAM/NỮ");
       const tableBody = document.createDocumentFragment();
       for (const values of data) {
         const row = document.createElement("tr");
@@ -183,6 +200,8 @@
             link.rel = "noopener noreferrer";
             link.textContent = value;
             cell.append(link);
+          } else if (index === genderColumn) {
+            renderGenderRatio(cell, value);
           } else {
             cell.textContent = value;
           }
