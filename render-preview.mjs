@@ -60,7 +60,7 @@ async function loadPages() {
   const titleColumn = headers.indexOf("TÊN PAGE");
   const followersColumn = headers.indexOf("FOLLOW");
   const pages = rows.slice(headerIndex + 1)
-    .filter((row) => /^\d+$/.test(row[0]) && row[titleColumn]?.trim())
+    .filter((row) => row[titleColumn]?.trim())
     .slice(0, 10)
     .map((row) => {
       const count = (row[followersColumn] || "").replace(/[.,\s]/g, "");

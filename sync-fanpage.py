@@ -71,7 +71,7 @@ for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>", sheet, re.S):
     first = Cell(cells[0][1]).text.strip()
     if first == "#" and Cell(cells[5][1]).text.strip().upper() == "INSIGHTS":
         header_seen = True
-    if not header_seen or not first.isdigit():
+    if not header_seen or not Cell(cells[1][1]).text.strip():
         continue
     fanpage_rows += 1
     page = Cell(cells[2][1])
