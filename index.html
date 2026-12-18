@@ -44,32 +44,35 @@
     #mobile-sheet { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0 }
     [hidden] { display: none !important }
     #mobile-sheet a { color: #1155cc }
-    #sync-status { font-size: 13px }
-    #mobile-sheet footer a { display: inline-block; margin-bottom: 4px }
+    #mobile-sheet footer {
+      padding: 4px 8px;
+      padding-bottom: max(4px, env(safe-area-inset-bottom));
+      font-size: 10px;
+    }
+    #sync-status { display: block; margin-top: 3px }
     #mobile-sheet .viewer { overflow: auto; min-width: 0; scrollbar-color: #aebcb2 #f3f6f4 }
     #mobile-sheet .viewer:focus-visible { outline: 2px solid #1d6941; outline-offset: -2px }
-    #mobile-sheet .sheet { min-width: 950px }
-    #mobile-sheet table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 11px }
-    #mobile-sheet th, #mobile-sheet td { padding: 3px 5px; border-right: 1px solid #000; border-bottom: 1px solid #000 }
+    #mobile-sheet .sheet { min-width: 840px }
+    #mobile-sheet table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font: 9px/1.2 Arial, sans-serif }
+    #mobile-sheet th, #mobile-sheet td { padding: 1px 3px; border-right: 1px solid #000; border-bottom: 1px solid #000 }
     #mobile-sheet thead { position: sticky; top: 0; z-index: 1; background: #fff }
     #mobile-sheet thead th { text-align: left; background: #0052cc; color: #fff; box-shadow: 0 1px #000 }
-    #mobile-sheet .column-letters td { padding: 2px 0; text-align: center; font-size: 10px; color: #3c4b51; background: #edf3f8 }
+    #mobile-sheet .column-letters td { padding: 1px 0; text-align: center; font-size: 8px; color: #3c4b51; background: #edf3f8 }
     #mobile-sheet .sheet-banner td { padding: 0; vertical-align: top; white-space: normal; border-color: #000 }
-    #mobile-sheet .sheet-banner h1, #mobile-sheet .sheet-banner p { padding: 5px 8px; margin: 0 }
-    #mobile-sheet .sheet-banner h1 { font-size: 19px; text-align: center; border-bottom: 1px solid #000 }
+    #mobile-sheet .sheet-banner h1, #mobile-sheet .sheet-banner p { padding: 3px 5px; margin: 0 }
+    #mobile-sheet .sheet-banner h1 { font-size: 15px; text-align: center; border-bottom: 1px solid #000 }
     #mobile-sheet .sheet-banner h1 strong { color: #1155cc; text-decoration: underline }
-    #mobile-sheet .sheet-banner .headline { font-size: 16px; line-height: 1.25; font-weight: 750; text-align: center; border-bottom: 1px solid #000 }
+    #mobile-sheet .sheet-banner .headline { font-size: 13px; line-height: 1.18; font-weight: 750; text-align: center; border-bottom: 1px solid #000 }
     #mobile-sheet .sheet-banner .affiliate { color: #0052cc }
-    #mobile-sheet .sheet-banner .benefits { font-size: 13px; font-weight: 650; line-height: 1.35 }
+    #mobile-sheet .sheet-banner .benefits { font-size: 9px; font-weight: 650; line-height: 1.25 }
     #mobile-sheet .sheet-banner .notice, #mobile-sheet .sheet-banner .benefits { white-space: pre-line }
-    #mobile-sheet .sheet-banner .notice { padding: 8px; vertical-align: middle; background: #ead1dc; font-size: 12px; line-height: 1.38 }
+    #mobile-sheet .sheet-banner .notice { padding: 4px; vertical-align: top; background: #ead1dc; font-size: 8px; line-height: 1.15 }
     #mobile-sheet tbody { background: #fff; color: #000 }
     #mobile-sheet td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
     #mobile-sheet td:nth-child(1), #mobile-sheet td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums }
     #mobile-sheet td:nth-child(2) { font-weight: 650 }
+    #mobile-sheet tbody td:first-child { padding-inline: 1px; text-overflow: clip }
     #mobile-sheet .high-ratio, #mobile-sheet .red-note { color: #d00000 }
-    #mobile-sheet .sheet { min-width: 950px }
-    #mobile-sheet table { font-size: 11px }
   </style>
 </head>
 <body>
@@ -250,7 +253,7 @@
       document.querySelector(".sheet-banner .notice").textContent = rows[headerAt - 3][9] || "";
       headings.forEach((heading, index) => { heading.textContent = rows[headerAt][index]; });
       document.querySelector("tbody").replaceChildren(tableBody);
-      status.textContent = `Bản công bố Google Sheets · ${data.length} dòng`;
+      status.hidden = true;
     }
 
     loadFanpages().catch(() => {
