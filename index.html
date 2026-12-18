@@ -53,16 +53,16 @@
     #mobile-sheet .viewer { overflow: auto; min-width: 0; scrollbar-color: #aebcb2 #f3f6f4 }
     #mobile-sheet .viewer:focus-visible { outline: 2px solid #1d6941; outline-offset: -2px }
     #mobile-sheet .sheet { min-width: 840px }
-    #mobile-sheet table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font: 9px/1.2 Arial, sans-serif }
+    #mobile-sheet table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font: 8.5px/1.13 Arial, sans-serif }
     #mobile-sheet th, #mobile-sheet td { padding: 1px 3px; border-right: 1px solid #000; border-bottom: 1px solid #000 }
-    #mobile-sheet thead { position: sticky; top: 0; z-index: 1; background: #fff }
+    #mobile-sheet thead { position: sticky; top: 0; z-index: 2; background: #fff }
     #mobile-sheet thead th { text-align: left; background: #0052cc; color: #fff; box-shadow: 0 1px #000 }
     #mobile-sheet .column-letters td { padding: 1px 0; text-align: center; font-size: 8px; color: #3c4b51; background: #edf3f8 }
     #mobile-sheet .sheet-banner td { padding: 0; vertical-align: top; white-space: normal; border-color: #000 }
-    #mobile-sheet .sheet-banner h1, #mobile-sheet .sheet-banner p { padding: 3px 5px; margin: 0 }
-    #mobile-sheet .sheet-banner h1 { font-size: 15px; text-align: center; border-bottom: 1px solid #000 }
+    #mobile-sheet .sheet-banner h1, #mobile-sheet .sheet-banner p { padding: 3px 5px; margin: 0; text-align: left }
+    #mobile-sheet .sheet-banner h1 { font-size: 15px; border-bottom: 1px solid #000 }
     #mobile-sheet .sheet-banner h1 strong { color: #1155cc; text-decoration: underline }
-    #mobile-sheet .sheet-banner .headline { font-size: 13px; line-height: 1.18; font-weight: 750; text-align: center; border-bottom: 1px solid #000 }
+    #mobile-sheet .sheet-banner .headline { font-size: 13px; line-height: 1.18; font-weight: 750; border-bottom: 1px solid #000 }
     #mobile-sheet .sheet-banner .affiliate { color: #0052cc }
     #mobile-sheet .sheet-banner .benefits { font-size: 9px; font-weight: 650; line-height: 1.25 }
     #mobile-sheet .sheet-banner .notice, #mobile-sheet .sheet-banner .benefits { white-space: pre-line }
@@ -71,7 +71,18 @@
     #mobile-sheet td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
     #mobile-sheet td:nth-child(1), #mobile-sheet td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums }
     #mobile-sheet td:nth-child(2) { font-weight: 650 }
-    #mobile-sheet tbody td:first-child { padding-inline: 1px; text-overflow: clip }
+    #mobile-sheet tbody td { padding-block: .75px }
+    #mobile-sheet tbody td:first-child,
+    #mobile-sheet .column-headings th:first-child,
+    #mobile-sheet .column-letters td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      padding-inline: 3px;
+      text-align: center;
+      text-overflow: clip;
+    }
+    #mobile-sheet tbody td:first-child { background: #fff }
     #mobile-sheet .high-ratio, #mobile-sheet .red-note { color: #d00000 }
   </style>
 </head>
@@ -88,7 +99,7 @@
   <section class="viewer" tabindex="0" aria-label="Bảng Fanpage, có thể cuộn ngang và dọc">
     <div class="sheet">
       <table aria-label="Danh mục Fanpage">
-        <colgroup><col style="width:2.6%"><col style="width:13.5%"><col style="width:18%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:5%"><col style="width:8%"><col style="width:6%"><col style="width:19.9%"></colgroup>
+        <colgroup><col style="width:32px"><col style="width:13.5%"><col style="width:18%"><col style="width:6%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:5%"><col style="width:8%"><col style="width:6%"><col style="width:19.9%"></colgroup>
         <thead>
           <tr class="column-letters" aria-hidden="true"><td aria-hidden="true">A</td><td aria-hidden="true">B</td><td aria-hidden="true">C</td><td aria-hidden="true">D</td><td aria-hidden="true">E</td><td aria-hidden="true">F</td><td aria-hidden="true">G</td><td aria-hidden="true">H</td><td aria-hidden="true">I</td><td aria-hidden="true">J</td><td aria-hidden="true">K</td></tr>
           <tr class="sheet-banner">
