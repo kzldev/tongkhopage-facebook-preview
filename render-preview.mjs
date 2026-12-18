@@ -5,7 +5,7 @@ import { initWasm, Resvg } from "@resvg/resvg-wasm";
 const require = createRequire(import.meta.url);
 const feed = process.env.FANPAGE_FEED_URL || "https://script.google.com/macros/s/AKfycbxXneh0wUXOu-aUpV2tOWdCGJC2roDLXGP0pzxnueZ4XGmKhRW7rxtK-Ug7BkBdomFl/exec";
 if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(feed)) throw new Error("URL Apps Script không hợp lệ.");
-const publishedFeed = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTnG1GHsSpbD-0Zl48oUGA8I4UhmEBXzZXRQiSQqvJPPRWgPq3yLOZaxYbu588j_Y837zqc0Ig07TI4/pub?gid=1070253891&single=true&output=csv";
+const directSheetFeed = "https://docs.google.com/spreadsheets/d/1wRHQgsVLwg3A8NCtQf1QudtR2OGxE6fC/export?format=csv&gid=1070253891";
 
 function parseCsv(csv) {
   const rows = [];
@@ -53,7 +53,7 @@ async function loadPages() {
     console.warn("Không đọc được Apps Script:", error.message);
   }
 
-  const rows = parseCsv(await readFeed(publishedFeed, "text"));
+  const rows = parseCsv(await readFeed(directSheetFeed, "text"));
   const headerIndex = rows.findIndex((row) => row[0] === "#" && row.includes("TÊN PAGE") && row.includes("FOLLOW"));
   if (headerIndex < 0) throw new Error("Thiếu các cột danh mục trong Google Sheet.");
   const headers = rows[headerIndex];
@@ -67,7 +67,7 @@ async function loadPages() {
       return { title: row[titleColumn].trim(), followers: /^\d+$/.test(count) ? Number(count) : null };
     });
   if (!pages.length) throw new Error("Không có dữ liệu Fanpage để tạo ảnh.");
-  console.warn("Dùng dữ liệu Google Sheet công khai để tạo ảnh.");
+  console.warn("Dùng dữ liệu xuất trực tiếp từ Google Sheet để tạo ảnh.");
   return pages;
 }
 
