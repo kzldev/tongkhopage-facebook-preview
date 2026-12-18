@@ -59,6 +59,7 @@
     #mobile-sheet .sheet-banner h1 { font-size: 19px; text-align: center; border-bottom: 1px solid #000 }
     #mobile-sheet .sheet-banner h1 strong { color: #1155cc; text-decoration: underline }
     #mobile-sheet .sheet-banner .headline { font-size: 16px; line-height: 1.25; font-weight: 750; text-align: center; border-bottom: 1px solid #000 }
+    #mobile-sheet .sheet-banner .affiliate { color: #0052cc }
     #mobile-sheet .sheet-banner .benefits { font-size: 13px; font-weight: 650; line-height: 1.35 }
     #mobile-sheet .sheet-banner .notice, #mobile-sheet .sheet-banner .benefits { white-space: pre-line }
     #mobile-sheet .sheet-banner .notice { padding: 8px; vertical-align: middle; background: #ead1dc; font-size: 12px; line-height: 1.38 }
@@ -89,7 +90,7 @@
           <tr class="sheet-banner">
             <td colspan="9">
               <h1><strong>TONGKHOPAGE.COM</strong> - CALL/ZALO: 0937.798.123 | TELE: @VCN88</h1>
-              <p class="headline">KHO HƠN 500+ PAGE VIỆT (GẦN 30M FOLLOW), PHỤC VỤ LÀM &quot;AFFILIATE - BÁN HÀNG - XÂY THƯƠNG HIỆU&quot; UY TÍN, CHẤT LƯỢNG!</p>
+              <p class="headline">KHO HƠN 500+ PAGE VIỆT (GẦN 30M FOLLOW), PHỤC VỤ LÀM &quot;<span class="affiliate">AFFILIATE - BÁN HÀNG - XÂY THƯƠNG HIỆU</span>&quot; UY TÍN, CHẤT LƯỢNG!</p>
               <p class="benefits">• Khách mua bên mình được hỗ trợ trọn đời + Hướng dẫn bảo mật nick F/B &amp; Fanpage miễn phí!<br>
 • Hỗ trợ set up, tối ưu, xoá bài và đổi tên miễn phí (đổi tên không duyệt đổi page mới hoặc hoàn tiền 100%)<br>
 • Cam kết 100% like/follow chất lượng, xanh sạch, giao dịch an toàn, uy tín - bàn giao quyền admin nhanh gọn 5 phút!</p>
@@ -196,7 +197,16 @@
       } else if (contactText) {
         contact.textContent = contactText;
       }
-      document.querySelector(".sheet-banner .headline").textContent = rows[headerAt - 2][0] || "";
+      const headline = document.querySelector(".sheet-banner .headline");
+      const headlineText = rows[headerAt - 2][0] || "";
+      const [before, affiliate, after] = headlineText.split(/(AFFILIATE\s*[-–—]\s*BÁN HÀNG\s*[-–—]\s*XÂY THƯƠNG HIỆU)/iu, 3);
+      headline.textContent = before;
+      if (affiliate) {
+        const highlight = document.createElement("span");
+        highlight.className = "affiliate";
+        highlight.textContent = affiliate;
+        headline.append(highlight, after);
+      }
       document.querySelector(".sheet-banner .benefits").textContent = rows[headerAt - 1][0] || "";
       document.querySelector(".sheet-banner .notice").textContent = rows[headerAt - 3][9] || "";
       headings.forEach((heading, index) => { heading.textContent = rows[headerAt][index]; });
